@@ -414,6 +414,125 @@ async function loadPlayers() {
     }
   });
   
+  // Full player details popup (replaces the short alert)
+  function showPlayerDetails(p, payment) {
+    const previous = document.getElementById("playerDetailsOverlay");
+    if (previous) previous.remove();
+
+    const show = v =>
+      v === null || v === undefined || String(v).trim() === ""
+        ? "—"
+        : String(v);
+
+    const dob = p.date_of_birth
+      ? new Date(p.date_of_birth + "T00:00:00").toLocaleDateString("en-IN", {
+          day: "numeric", month: "short", year: "numeric"
+        })
+      : "";
+
+    const sections = [
+      ["Personal", [
+        ["Father name", p.father_name],
+        ["Date of birth", dob],
+        ["Age", p.age],
+        ["Mobile", p.mobile],
+        ["WhatsApp", p.whatsapp_number]
+      ]],
+      ["Cricket", [
+        ["Role", p.role],
+        ["Player category", p.player_category],
+        ["Batting style", p.batting_style],
+        ["Bowling style", p.bowling_style],
+        ["Preferred position", p.preferred_position]
+      ]],
+      ["Address", [
+        ["Village", p.village],
+        ["Post office", p.post_office],
+        ["Police station", p.police_station],
+        ["District", p.district],
+        ["PIN code", p.pin_code],
+        ["Full address", p.address]
+      ]],
+      ["Payment", payment
+        ? [
+            ["Amount", "₹" + payment.amount],
+            ["UTR", payment.utr_number],
+            ["Payment status", payment.payment_status]
+          ]
+        : [["Payment", "Not submitted"]]
+      ]
+    ];
+
+    const overlay = document.createElement("div");
+    overlay.id = "playerDetailsOverlay";
+    overlay.style.cssText =
+      "position:fixed;inset:0;background:rgba(7,27,59,.6);z-index:9999;" +
+      "display:flex;align-items:center;justify-content:center;padding:16px;";
+
+    const box = document.createElement("div");
+    box.style.cssText =
+      "background:#fff;color:#10213d;border-radius:14px;width:100%;" +
+      "max-width:480px;max-height:90vh;overflow-y:auto;padding:20px;";
+
+    const top = document.createElement("div");
+    top.style.cssText =
+      "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;";
+
+    const heading = document.createElement("div");
+    const nameEl = document.createElement("h3");
+    nameEl.textContent = p.player_name || "Unnamed Player";
+    nameEl.style.cssText = "margin:0 0 4px;";
+    const appEl = document.createElement("div");
+    appEl.textContent =
+      (p.application_no || "N/A") + " | " + (p.registration_status || "pending");
+    appEl.style.cssText = "color:#667085;font-size:14px;";
+    heading.append(nameEl, appEl);
+
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "Close";
+    closeBtn.onclick = () => overlay.remove();
+
+    top.append(heading, closeBtn);
+    box.appendChild(top);
+
+    sections.forEach(([title, rows]) => {
+      const h = document.createElement("div");
+      h.textContent = title;
+      h.style.cssText =
+        "margin-top:16px;padding-bottom:4px;border-bottom:1px solid #e4e7ec;" +
+        "font-size:12px;font-weight:bold;letter-spacing:.08em;" +
+        "text-transform:uppercase;color:#667085;";
+      box.appendChild(h);
+
+      rows.forEach(([label, value]) => {
+        const row = document.createElement("div");
+        row.style.cssText =
+          "display:flex;justify-content:space-between;gap:12px;padding:6px 0;" +
+          "font-size:15px;";
+        const l = document.createElement("span");
+        l.textContent = label;
+        l.style.cssText = "color:#667085;flex:0 0 40%;";
+        const v = document.createElement("span");
+        v.textContent = show(value);
+        v.style.cssText = "flex:1;text-align:right;overflow-wrap:anywhere;";
+        row.append(l, v);
+        box.appendChild(row);
+      });
+    });
+
+    if (!p.father_name && !p.date_of_birth) {
+      const note = document.createElement("p");
+      note.textContent =
+        "This player registered with the older short form, so some fields are empty.";
+      note.style.cssText = "margin:16px 0 0;font-size:13px;color:#667085;";
+      box.appendChild(note);
+    }
+
+    overlay.appendChild(box);
+    overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+    document.body.appendChild(overlay);
+  }
+
   // Registration counts
   document.getElementById("totalPlayers").textContent =
     data.length;
@@ -485,17 +604,7 @@ details.textContent =
       const view = document.createElement("button");
       view.textContent = "View Details";
 
-      view.onclick = () => {
-        alert(
-          "Name: " + (p.player_name || "N/A") +
-          "\nApplication: " + (p.application_no || "N/A") +
-          "\nMobile: " + (p.mobile || "N/A") +
-          "\nAge: " + (p.age || "N/A") +
-          "\nAddress: " + (p.address || "N/A") +
-          "\nRole: " + (p.role || "N/A") +
-          "\nStatus: " + (p.registration_status || "N/A")
-        );
-      };
+      view.onclick = () => showPlayerDetails(p, playerPayment);
       const photoButton = document.createElement("button");
       photoButton.textContent = "📷 View Player Photo";
       photoButton.style.margin = "8px";
