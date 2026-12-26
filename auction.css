@@ -1,0 +1,17 @@
+:root{--bg:#07150f;--card:#10261c;--line:#24473a;--tx:#f2f7f3;--mu:#9bb5a8;--gold:#f4c542;--red:#ff7a68}
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,sans-serif;padding:12px}
+a{color:var(--gold)}h1{font-size:19px;margin:0;color:var(--gold)}h2{font-size:14px;margin:18px 0 8px;color:var(--mu);text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+button{font:inherit;font-weight:600;border-radius:10px;border:1px solid var(--line);background:#173528;color:var(--tx);padding:10px}
+button:disabled{opacity:.35}.gold,.on{background:var(--gold);color:#1c1500;border-color:var(--gold)}
+.row{display:flex;gap:8px;margin-top:8px}.row>button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.grid button,.tm{text-align:left;font-size:13px}.tm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.lead{outline:2px solid var(--gold)}small{color:var(--mu);display:block}
+.center{text-align:center}.ph{display:block;width:min(280px,100%);aspect-ratio:1;object-fit:cover;object-position:top;border-radius:16px;margin:12px auto;background:#1d4233}
+.name{font-size:24px;font-weight:800}.uid{color:var(--gold);font-weight:700;letter-spacing:1px}
+.price{font-size:40px;font-weight:800;color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}.stats b{font-size:22px}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+select,input{width:100%;font:inherit;padding:10px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:#0b1d14;color:var(--tx)}
+#msg{color:var(--red);min-height:20px;margin-top:6px;position:sticky;bottom:0;background:var(--bg)}
