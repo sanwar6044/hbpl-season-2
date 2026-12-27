@@ -18,20 +18,21 @@ main{max-width:800px;margin:0 auto;padding:12px}
 h1{font-size:20px;margin:8px 0;text-align:center}
 #message{text-align:center}
 .player{background:#fff;border:1px solid #cfd5df;border-radius:8px;padding:10px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid}
-.head{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.head{display:flex;gap:10px;align-items:flex-start}
+.info{flex:1;min-width:0}
 .photo{width:72px;height:88px;object-fit:cover;border:1px solid #cfd5df;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#667085;text-align:center}
 .head h2{font-size:17px;margin:0 0 4px}
-dl{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;margin:0;font-size:12px}
+dl{margin:6px 0 0;font-size:12px}
 dl div{display:flex;gap:6px;border-bottom:1px solid #eef0f4;padding:2px 0}
 dt{color:#667085;flex:none}
 dd{margin:0 0 0 auto;text-align:right;overflow-wrap:anywhere;min-width:0}
-dl .wide{grid-column:1/-1}
-@media (max-width:480px){@media screen{dl{grid-template-columns:1fr}}}
 @page{size:A4;margin:10mm}
 @media print{
   body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .bar,#message{display:none}
   main{max-width:none;padding:0}
+  #list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .player{margin:0;padding:8px}
 }
 </style>
 </head>
@@ -62,7 +63,7 @@ const message = document.getElementById("message");
 const list = document.getElementById("list");
 const filter = document.getElementById("filter");
 const download = document.getElementById("download");
-let players = [], payments = new Map(), photos = new Map();
+let players = [], photos = new Map();
 let renderId = 0;
 
 async function fetchAll(build) {
@@ -84,11 +85,6 @@ function el(tag, text, className) {
 
 const show = v => v === null || v === undefined || String(v).trim() === "" ? "—" : String(v);
 
-function formatDate(value) {
-  return value ? new Date(value + "T00:00:00").toLocaleDateString("en-IN",
-    { day: "numeric", month: "short", year: "numeric" }) : "";
-}
-
 async function render() {
   const current = ++renderId;
   download.disabled = true;
@@ -100,7 +96,6 @@ async function render() {
   message.textContent = rows.length ? "Photos load ho rahi hain..." : "No players found.";
 
   const loading = rows.map((p, i) => {
-    const pay = payments.get(p.id);
     const card = el("section", undefined, "player");
     const head = el("div", undefined, "head");
     let photo = el("div", "No photo", "photo");
@@ -119,38 +114,26 @@ async function render() {
     const name = el("div");
     name.append(
       el("h2", (i + 1) + ". " + (p.player_name || "Unnamed Player")),
-      el("div", (p.application_no || "N/A") + " | " + (p.registration_status || "pending"))
+      el("div", "ID: " + (p.application_no || "N/A"))
     );
+    name.className = "info";
     head.append(photo, name);
 
     const details = el("dl");
+    name.appendChild(details);
     [
-      ["Father name", p.father_name],
-      ["Date of birth", formatDate(p.date_of_birth)],
       ["Age", p.age],
       ["Mobile", p.mobile],
-      ["WhatsApp", p.whatsapp_number],
       ["Role", p.role],
-      ["Category", p.player_category],
-      ["Batting", p.batting_style],
-      ["Bowling", p.bowling_style],
-      ["Position", p.preferred_position],
-      ["Village", p.village],
-      ["Post office", p.post_office],
-      ["Police station", p.police_station],
-      ["District", p.district],
-      ["PIN code", p.pin_code],
-      ["Full address", p.address, "wide"],
-      ["Amount", pay ? "₹" + pay.amount : "Not submitted"],
-      ["UTR", pay?.utr_number],
-      ["Payment status", pay?.payment_status]
-    ].forEach(([key, value, className]) => {
-      const row = el("div", undefined, className);
+      ["Batting style", p.batting_style],
+      ["Bowling style", p.bowling_style]
+    ].forEach(([key, value]) => {
+      const row = el("div");
       row.append(el("dt", key), el("dd", show(value)));
       details.appendChild(row);
     });
 
-    card.append(head, details);
+    card.append(head);
     list.appendChild(card);
     return wait;
   });
@@ -175,14 +158,6 @@ async function start() {
   try {
     players = await fetchAll(() => db.from("registrations").select("*")
       .order("created_at", { ascending: true }).order("id"));
-    const paymentRows = await fetchAll(() => db.from("payments")
-      .select("registration_id,amount,utr_number,payment_status")
-      .eq("payment_type", "player_registration")
-      .order("created_at", { ascending: false }).order("id"));
-    paymentRows.forEach(p => {
-      if (!payments.has(p.registration_id)) payments.set(p.registration_id, p);
-    });
-
     const paths = players.map(p => p.player_photo_path).filter(Boolean);
     for (let i = 0; i < paths.length; i += 100) {
       const { data, error } = await db.storage.from("registration-photos")
