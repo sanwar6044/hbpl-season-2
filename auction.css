@@ -15,3 +15,4 @@ button:disabled{opacity:.35}.gold,.on{background:var(--gold);color:#1c1500;borde
 table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
 select,input{width:100%;font:inherit;padding:10px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:#0b1d14;color:var(--tx)}
 #msg{color:var(--red);min-height:20px;margin-top:6px;position:sticky;bottom:0;background:var(--bg)}
+.qrow{display:flex;gap:10px;align-items:center}.qrow img,.qrow span{width:56px;height:56px;border-radius:10px;object-fit:cover;object-position:top;background:#1d4233;flex:none}.q[hidden]{display:none}
