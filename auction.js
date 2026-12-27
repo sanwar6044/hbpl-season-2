@@ -42,7 +42,7 @@
     } else {
       h += `<div class="card center"><b>${state}</b>`;
       if (p && !ready) h += (photo.url ? `<img class="ph" src="${esc(photo.url)}" alt="${esc(p.name)}">` : `<div class="ph"></div>`) +
-        `<div class="name">${esc(p.name)}</div><div class="uid">${esc(p.uid)}</div><small>${esc(p.role)} · Base ${rs(BASE)}${p.again ? " · Second round" : ""}</small>
+        `<div class="name">${esc(p.name)}</div><div class="uid">${esc(p.uid)}</div>${p.village || p.district ? `<div>📍 ${esc([p.village, p.district].filter(Boolean).join(", "))}</div>` : ""}<small>${esc(p.role)} · Base ${rs(BASE)}${p.again ? " · Second round" : ""}</small>
          <div class="price">${rs(S.lead ? S.bid : BASE)}</div><div>${S.lead ? "Leading: <b>" + esc(team(S.lead).name) + "</b>" : "No bids yet"}</div>`;
       h += "</div>";
       if (isAdmin) {
