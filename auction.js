@@ -12,6 +12,7 @@
   const rs = n => "₹" + Number(n).toLocaleString("en-IN");
   const say = t => { msg.textContent = t || ""; };
   const team = slot => S.teams.find(t => t.slot === slot);
+  const FACE = '<svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1d4233"/><circle cx="50" cy="38" r="17" fill="#5f8a76"/><path d="M16 100c3-28 18-40 34-40s31 12 34 40z" fill="#5f8a76"/></svg>';
   const btn = (a, label, cls, off) => `<button data-a="${a}" class="${cls || ""}" ${off ? "disabled" : ""}>${label}</button>`;
 
   async function load() {
@@ -50,8 +51,8 @@
       const waiting = q.status === "waiting", pos = waiting ? ++n : 0;
       const label = { current: "On screen", waiting: q.again ? "Waiting (second round)" : "Waiting", sold: "Sold", unsold: "Unsold" }[q.status];
       return `<div class="card q" data-find="${esc((q.name + " " + q.uid).toLowerCase())}"><div class="qrow">${thumbs[q.photo] ? `<img src="${esc(thumbs[q.photo])}" alt="" loading="lazy">` : "<span></span>"}<div><b>${waiting ? pos + ". " : ""}${esc(q.name)}</b><small>${esc(q.uid)} · ${label}</small></div></div>` +
-        (waiting ? `<div class="row">${`<button data-a="move" data-u="${esc(q.uid)}" data-x="${pos - 1}" aria-label="Move up" ${busy || pos === 1 ? "disabled" : ""}>▲</button>`}<button data-a="move" data-u="${esc(q.uid)}" data-x="${pos + 1}" aria-label="Move down" ${busy ? "disabled" : ""}>▼</button><button data-a="moveto" data-u="${esc(q.uid)}" ${busy ? "disabled" : ""}>Set No.</button><button class="gold" data-a="show" data-u="${esc(q.uid)}" ${busy || !open || S.lead ? "disabled" : ""}>Show Now</button></div>` : "") + "</div>";
-    }).join("") + (S.lead ? "<small>Clear the bid to change the player on screen.</small>" : "");
+        (waiting ? `<div class="row">${`<button data-a="move" data-u="${esc(q.uid)}" data-x="${pos - 1}" aria-label="Move up" ${busy || pos === 1 ? "disabled" : ""}>▲</button>`}<button data-a="move" data-u="${esc(q.uid)}" data-x="${pos + 1}" aria-label="Move down" ${busy ? "disabled" : ""}>▼</button><button data-a="moveto" data-u="${esc(q.uid)}" ${busy ? "disabled" : ""}>Set No.</button><button class="gold" data-a="show" data-u="${esc(q.uid)}" ${busy || !open || (S.lead && !S.result) ? "disabled" : ""}>Show Now</button></div>` : "") + "</div>";
+    }).join("") + (S.lead && !S.result ? "<small>Clear the bid to change the player on screen.</small>" : "");
   }
 
   function filter() {
@@ -73,24 +74,33 @@
     } else if (tab === "Q") {
       h += queueHtml();
     } else {
-      h += `<div class="card center"><b>${state}</b>`;
-      if (p && !ready) h += (photo.url ? `<img class="ph" src="${esc(photo.url)}" alt="${esc(p.name)}">` : `<div class="ph"></div>`) +
-        `<div class="name">${esc(p.name)}</div><div class="uid">${esc(p.uid)}</div>${p.village || p.district ? `<div>📍 ${esc([p.village, p.district].filter(Boolean).join(", "))}</div>` : ""}<small>${esc(p.role)} · Base ${rs(BASE)}${p.again ? " · Second round" : ""}</small>
-         <div class="price">${rs(S.lead ? S.bid : BASE)}</div><div>${S.lead ? "Leading: <b>" + esc(team(S.lead).name) + "</b>" : "No bids yet"}</div>`;
+      const res = p && !ready ? S.result : null;
+      const sale = res === "sold" ? S.sales.find(x => x.uid === p.uid) : null;
+      const price = rs(sale ? sale.price : S.lead ? S.bid : BASE);
+      h += `<div class="card center hero ${sale ? "win" : ""}">`;
+      if (p && !ready) {
+        const place = [p.village, p.district].filter(Boolean).join(", ");
+        h += `<div class="pic">${photo.url ? `<img src="${esc(photo.url)}" alt="${esc(p.name)}">` : FACE}<div class="stamp ${online ? res || S.status : "paused"}">${res && online ? res.toUpperCase() : state}</div><div class="name">${esc(p.name)}<div class="uid">${esc(p.uid)}</div></div></div>
+          <div class="row"><div class="chip">${esc(p.role)}${p.again && !res ? " · Second round" : ""}</div>${place ? `<div class="chip">📍 ${esc(place)}</div>` : ""}</div>
+          <div class="bidbox"><small>${sale ? "SOLD PRICE" : "CURRENT BID"}</small><div class="price">${price}</div><small>Base price ${rs(BASE)}</small></div>`;
+        if (sale) h += `<div class="congrats"><strong>🎉 Congratulations! 🎉</strong><b>${esc(team(sale.slot).name)}</b><span>${esc(p.name)} bought for ${price} — welcome to your team!</span></div>`;
+        else h += `<div class="lead2">${res ? "Player UNSOLD" : S.lead ? "Leading: <b>" + esc(team(S.lead).name) + "</b>" : "No bids yet"}</div>`;
+        if (res) h += isAdmin ? `<div class="row">${btn("next", "Next Player ▶", "next", busy)}</div>` : "<small>⏳ Next player coming soon...</small>";
+      } else h += `<b>${state}</b>`;
       h += "</div>";
       if (isAdmin) {
         const next = S.lead ? S.bid + STEP : BASE;
         if (ready) h += `<div class="row">${btn("start", "▶ Start Auction", "gold", busy)}</div>`;
         else if (!done) {
           h += `<h2>Tap a team · next bid ${rs(next)}</h2><div class="grid">` + S.teams.map(t =>
-            `<button data-a="bid" data-x="${t.slot}" class="${S.lead === t.slot ? "lead" : ""}" ${busy || !live || t.count >= MAX || PURSE - t.spent < next ? "disabled" : ""}>${esc(t.name)}<small>${rs(PURSE - t.spent)} · ${t.count}/${MAX}</small></button>`).join("") + "</div>";
-          h += `<div class="row">${btn("sold", "SOLD", "gold", busy || !live || !S.lead)}${btn("unsold", "UNSOLD", "", busy || !live)}</div>
-            <div class="row">${btn(live ? "pause" : "resume", live ? "Pause" : "Resume", "", busy)}${btn("less", "−₹100", "", busy || !live || !S.lead)}${btn("clear", "Clear Bid", "", busy || !live || !S.lead)}</div>`;
+            `<button data-a="bid" data-x="${t.slot}" class="${S.lead === t.slot ? "lead" : ""}" ${busy || !live || S.result || t.count >= MAX || PURSE - t.spent < next ? "disabled" : ""}>${esc(t.name)}<small>${rs(PURSE - t.spent)} · ${t.count}/${MAX}</small></button>`).join("") + "</div>";
+          h += `<div class="row">${btn("sold", "SOLD", "gold", busy || !live || !S.lead || S.result)}${btn("unsold", "UNSOLD", "no", busy || !live || S.result)}</div>
+            <div class="row">${btn(live ? "pause" : "resume", live ? "Pause" : "Resume", "", busy)}${btn("less", "−₹100", "", busy || !live || !S.lead || S.result)}${btn("clear", "Clear Bid", "", busy || !live || !S.lead || S.result)}</div>`;
         }
         if (!ready) h += `<div class="row">${btn("undo", "Undo", "", busy)}${btn("reset", "Reset Auction", "", busy)}</div>`;
         h += `<h2>Rename team</h2><div class="card"><select id="sel" aria-label="Select team">${S.teams.map(t => `<option value="${t.slot}">${esc(t.name)}</option>`).join("")}</select><input id="nm" maxlength="30" placeholder="New name" aria-label="New name"><div class="row">${btn("rename", "Save Name", "gold", busy)}</div></div>`;
       }
-      h += "<h2>Teams aur purse</h2><div class='grid'>" + S.teams.map(t => `<div class="tm ${S.lead === t.slot ? "lead" : ""}"><b>${esc(t.name)}</b><small>${rs(PURSE - t.spent)} · ${t.count}/${MAX}</small></div>`).join("") + "</div>";
+      h += "<h2>Team Purse</h2><div class='grid'>" + S.teams.map(t => `<div class="tm ${S.lead === t.slot ? "lead" : ""}"><b>${esc(t.name)}</b><small>${rs(PURSE - t.spent)} · ${t.count}/${MAX}</small></div>`).join("") + "</div>";
     }
     h += isAdmin ? `<div class="row">${btn("logout", "Logout")}</div>` : "";
     if (h === shown) return;

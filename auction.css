@@ -8,11 +8,28 @@ button:disabled{opacity:.35}.gold,.on{background:var(--gold);color:#1c1500;borde
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .grid button,.tm{text-align:left;font-size:13px}.tm{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
 .lead{outline:2px solid var(--gold)}small{color:var(--mu);display:block}
-.center{text-align:center}.ph{display:block;width:min(280px,100%);aspect-ratio:1;object-fit:cover;object-position:top;border-radius:16px;margin:12px auto;background:#1d4233}
-.name{font-size:24px;font-weight:800}.uid{color:var(--gold);font-weight:700;letter-spacing:1px}
-.price{font-size:40px;font-weight:800;color:var(--gold)}
+.center{text-align:center}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;text-align:center}.stats div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}.stats b{font-size:22px}
 table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
 select,input{width:100%;font:inherit;padding:10px;margin-top:6px;border-radius:10px;border:1px solid var(--line);background:#0b1d14;color:var(--tx)}
 #msg{color:var(--red);min-height:20px;margin-top:6px;position:sticky;bottom:0;background:var(--bg)}
 .qrow{display:flex;gap:10px;align-items:center}.qrow img,.qrow span{width:56px;height:56px;border-radius:10px;object-fit:cover;object-position:top;background:#1d4233;flex:none}.q[hidden]{display:none}
+
+/* auction screen */
+h1{background:linear-gradient(90deg,#b8860b,#ffe16c,#b8860b);color:#07152d;border-radius:10px;text-align:center;padding:12px;margin-bottom:8px}
+button{cursor:pointer}
+.hero{padding:10px;display:flex;flex-direction:column;gap:8px;max-width:460px;margin:10px auto 0}.hero .row{margin:0}
+.hero.win{border:3px solid #ffe16c;box-shadow:0 0 28px #f4c54270}
+.pic{position:relative;aspect-ratio:1;border:3px solid var(--gold);border-radius:10px;overflow:hidden}
+.pic svg,.pic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.name{position:absolute;left:0;right:0;bottom:0;text-align:left;font-size:27px;font-weight:900;padding:40px 14px 10px;background:linear-gradient(transparent,#07150ff5)}
+.uid{font-size:14px;color:var(--gold);letter-spacing:2px}
+.stamp{position:absolute;top:10px;right:10px;font-weight:900;font-size:13px;padding:6px 14px;border-radius:6px;background:#c93a3a;color:#fff}
+.stamp.sold{background:var(--gold);color:#07152d;font-size:24px}.stamp.unsold{font-size:24px}.stamp.paused,.stamp.done{background:#173528}
+.chip{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px;font-weight:800;font-size:13px}
+.bidbox{background:#0b1d14;border:2px solid var(--gold);border-radius:10px;padding:8px}.price{font-size:44px;font-weight:800;color:#ffe16c}
+.lead2{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:17px}.lead2 b{color:var(--gold)}
+.congrats{background:linear-gradient(135deg,#d9a928,#ffe16c,#d9a928);color:#07152d;border-radius:10px;padding:14px}.congrats *{display:block}.congrats strong{font-size:23px}.congrats b{font-size:34px}.congrats span{font-weight:800}
+.row>button.gold{background:#1f8a57;border-color:#1f8a57;color:#fff}.row>button.no{border:2px solid #c93a3a;color:#ff9b9b}.row>button.next{background:#1f8a57;color:#fff;font-size:18px;padding:14px}
+.row>button.on{background:var(--gold);color:#1c1500}
+.grid button,.tm{text-align:center}.grid button small,.tm small{color:var(--gold);font-weight:700}
